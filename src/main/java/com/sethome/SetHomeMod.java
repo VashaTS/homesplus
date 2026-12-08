@@ -1,7 +1,7 @@
 package com.sethome;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.sethome.HomeStorage.HomeData;
@@ -19,7 +19,9 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.Commands.CommandSelection;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -35,16 +37,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public class SetHomeMod implements ModInitializer {
-	private static final SuggestionProvider<CommandSourceStack> HOME_NAME_SUGGESTIONS = (ctx, builder) -> {
-		ServerPlayer player = ctx.getSource().getPlayer();
-		if (player != null) {
-			return SharedSuggestionProvider.suggest(HomeStorage.get(ctx.getSource().getServer()).homeNames(player.getUUID()), builder);
+	// 26.4: custom suggestions must be wrapped as server-only suggestions (plain brigadier lambdas are rejected).
+	private static final SuggestionProvider<CommandSourceStack> HOME_NAME_SUGGESTIONS = SuggestionProviders.serverOnly((server, ctx, builder) -> {
+		if (ctx.getSource().entity() instanceof ServerPlayer player) {
+			return SuggestionContext.suggest(HomeStorage.get(server).homeNames(player.getUUID()), builder);
 		}
 		return builder.buildFuture();
-	};
+	});
 
-	private static final SuggestionProvider<CommandSourceStack> PLAYER_NAME_SUGGESTIONS = (ctx, builder) ->
-		SharedSuggestionProvider.suggest(ctx.getSource().getOnlinePlayerNames(), builder);
+	private static final SuggestionProvider<CommandSourceStack> PLAYER_NAME_SUGGESTIONS = SuggestionProviders.serverOnly((server, ctx, builder) ->
+		SuggestionContext.suggest(ctx.getSource().onlinePlayerNames(), builder));
 
 	@Override
 	public void onInitialize() {
@@ -57,34 +59,34 @@ public class SetHomeMod implements ModInitializer {
 		dispatcher.register(
 			Commands.literal("sethome")
 				.executes(ctx -> executeSetHome(ctx, HomeStorage.DEFAULT_HOME))
-				.then(Commands.argument("name", StringArgumentType.word())
-					.executes(ctx -> executeSetHome(ctx, StringArgumentType.getString(ctx, "name"))))
+				.then(Commands.argument("name", StringArgument.word())
+					.executes(ctx -> executeSetHome(ctx, StringArgument.getString(ctx, "name"))))
 		);
 		dispatcher.register(
 			Commands.literal("home")
 				.executes(ctx -> executeHome(ctx, HomeStorage.DEFAULT_HOME))
-				.then(Commands.argument("name", StringArgumentType.word())
+				.then(Commands.argument("name", StringArgument.word())
 					.suggests(HOME_NAME_SUGGESTIONS)
-					.executes(ctx -> executeHome(ctx, StringArgumentType.getString(ctx, "name"))))
+					.executes(ctx -> executeHome(ctx, StringArgument.getString(ctx, "name"))))
 		);
 		dispatcher.register(
 			Commands.literal("delhome")
 				.executes(ctx -> executeDelHome(ctx, HomeStorage.DEFAULT_HOME))
-				.then(Commands.argument("name", StringArgumentType.word())
+				.then(Commands.argument("name", StringArgument.word())
 					.suggests(HOME_NAME_SUGGESTIONS)
-					.executes(ctx -> executeDelHome(ctx, StringArgumentType.getString(ctx, "name"))))
+					.executes(ctx -> executeDelHome(ctx, StringArgument.getString(ctx, "name"))))
 		);
 		dispatcher.register(
 			Commands.literal("listhomes")
 				.executes(this::executeListOwnHomes)
-				.then(Commands.argument("player", StringArgumentType.word())
-					.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.then(Commands.argument("player", StringArgument.word())
+					.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 					.suggests(PLAYER_NAME_SUGGESTIONS)
 					.executes(this::executeListOtherHomes))
 		);
 		dispatcher.register(
 			Commands.literal("homesconfig")
-				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.then(Commands.literal("reload").executes(this::executeReloadConfig))
 		);
 	}
@@ -211,7 +213,7 @@ public class SetHomeMod implements ModInitializer {
 
 	private int executeListOtherHomes(CommandContext<CommandSourceStack> ctx) {
 		CommandSourceStack source = ctx.getSource();
-		String query = StringArgumentType.getString(ctx, "player");
+		String query = StringArgument.getString(ctx, "player");
 		NameAndId profile = resolvePlayer(source.getServer(), query);
 		if (profile == null) {
 			source.sendFailure(Component.literal("§cNo player found with the name §f" + query + "§c. They must have joined this server before."));

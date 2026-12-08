@@ -133,7 +133,7 @@ public class ListhomesScreenshotTest implements FabricClientGameTest {
 		server.runOnServer(s -> {
 			var player = s.getPlayerList().getPlayers().getFirst();
 			try {
-				int result = s.getCommands().getDispatcher()
+				int result = TestCommands.dispatcher()
 					.execute(command, player.createCommandSourceStack());
 				System.out.println("[sethome-test] /" + command + " result=" + result);
 			} catch (CommandSyntaxException e) {

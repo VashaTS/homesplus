@@ -133,7 +133,7 @@ public class SetHomeFeedbackTest {
 
 	private static int runAs(ServerPlayer player, String command) {
 		try {
-			return player.level().getServer().getCommands().getDispatcher()
+			return TestCommands.dispatcher()
 				.execute(command, player.createCommandSourceStack());
 		} catch (CommandSyntaxException e) {
 			throw new RuntimeException("Failed to run /" + command + ": " + e.getMessage(), e);
@@ -142,7 +142,7 @@ public class SetHomeFeedbackTest {
 
 	private static int runAsAllowingParseFailure(ServerPlayer player, String command) {
 		try {
-			return player.level().getServer().getCommands().getDispatcher()
+			return TestCommands.dispatcher()
 				.execute(command, player.createCommandSourceStack());
 		} catch (CommandSyntaxException e) {
 			return 0;

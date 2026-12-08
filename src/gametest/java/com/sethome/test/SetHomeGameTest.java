@@ -298,7 +298,7 @@ public class SetHomeGameTest {
 
 	private static int runAs(ServerPlayer player, String command) {
 		try {
-			return player.level().getServer().getCommands().getDispatcher()
+			return TestCommands.dispatcher()
 				.execute(command, player.createCommandSourceStack());
 		} catch (CommandSyntaxException e) {
 			throw new RuntimeException("Failed to run /" + command + ": " + e.getMessage(), e);
@@ -307,7 +307,7 @@ public class SetHomeGameTest {
 
 	private static int runAsAllowingParseFailure(ServerPlayer player, String command) {
 		try {
-			return player.level().getServer().getCommands().getDispatcher()
+			return TestCommands.dispatcher()
 				.execute(command, player.createCommandSourceStack());
 		} catch (CommandSyntaxException e) {
 			return 0;
@@ -316,7 +316,7 @@ public class SetHomeGameTest {
 
 	private static int run(MinecraftServer server, String command) {
 		try {
-			return server.getCommands().getDispatcher().execute(command, server.createCommandSourceStack());
+			return TestCommands.dispatcher().execute(command, server.createCommandSourceStack());
 		} catch (CommandSyntaxException e) {
 			throw new RuntimeException("Failed to run /" + command + ": " + e.getMessage(), e);
 		}
