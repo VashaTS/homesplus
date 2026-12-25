@@ -3,8 +3,10 @@ package com.sethome.test;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.sethome.HomeStorage;
 import com.sethome.HomeStorage.HomeData;
+import com.sethome.SetHomeMod;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -94,6 +96,27 @@ public class SetHomeFeedbackTest {
 		helper.assertTrue(runAs(player, "delhome") == 1, "delhome should succeed");
 		helper.assertTrue(ChatCapture.anyMatch(player, "Deleted"), "delhome confirmation missing: " + ChatCapture.dump(player));
 
+		ChatCapture.stop(player);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void nonOpHomeversionShowsLoaderMetadata(GameTestHelper helper) {
+		ServerPlayer player = nonOpPlayer(helper);
+		disableCommandFeedback(helper);
+		String expected = FabricLoader.getInstance()
+			.getModContainer("sethome")
+			.orElseThrow()
+			.getMetadata()
+			.getVersion()
+			.getFriendlyString();
+		helper.assertTrue(expected.equals(SetHomeMod.currentModVersion()),
+			"command should read version from Fabric Loader metadata, got " + SetHomeMod.currentModVersion());
+
+		ChatCapture.start(player);
+		helper.assertTrue(runAs(player, "homeversion") == 1, "non-op /homeversion should succeed");
+		helper.assertTrue(ChatCapture.anyMatch(player, "Homes+") && ChatCapture.anyMatch(player, expected),
+			"/homeversion should print the Homes+ version in chat, got " + ChatCapture.dump(player));
 		ChatCapture.stop(player);
 		helper.succeed();
 	}

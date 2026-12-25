@@ -14,6 +14,7 @@ import java.util.UUID;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -86,6 +87,10 @@ public class SetHomeMod implements ModInitializer {
 			Commands.literal("homesconfig")
 				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 				.then(Commands.literal("reload").executes(this::executeReloadConfig))
+		);
+		dispatcher.register(
+			Commands.literal("homeversion")
+				.executes(this::executeHomeVersion)
 		);
 	}
 
@@ -229,6 +234,28 @@ public class SetHomeMod implements ModInitializer {
 			config.opsBypassLimit()
 		)));
 		return 1;
+	}
+
+	private int executeHomeVersion(CommandContext<CommandSourceStack> ctx) {
+		CommandSourceStack source = ctx.getSource();
+		String version = currentModVersion();
+		if (version == null) {
+			source.sendFailure(Component.literal("§cCould not read the Homes+ version."));
+			return 0;
+		}
+		sendMessage(source, Component.literal("§aHomes+ version §f" + version + "§a."));
+		return 1;
+	}
+
+	/**
+	 * Reads the running Homes+ version from Fabric Loader metadata so the
+	 * command always reports the built jar version.
+	 */
+	public static String currentModVersion() {
+		return FabricLoader.getInstance()
+			.getModContainer("sethome")
+			.map(container -> container.getMetadata().getVersion().getFriendlyString())
+			.orElse(null);
 	}
 
 	private static NameAndId resolvePlayer(MinecraftServer server, String name) {
