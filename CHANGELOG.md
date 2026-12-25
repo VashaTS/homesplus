@@ -1,3 +1,7 @@
+# 1.1.3
+
+Added `/homeversion`, which any player can use to see the installed Homes+ version. The command reads the version from Fabric Loader metadata so it always matches the running jar.
+
 # 1.1.2
 
 Tagged Homes+ system messages (such as `/listhomes`) with an insertion marker so client filters like No Text Wall can leave them visible. No gameplay change.
