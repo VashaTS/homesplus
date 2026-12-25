@@ -26,6 +26,7 @@ The in-game and save-data mod id remains `sethome`, so existing homes and `confi
 - `/listhomes` — list your homes with name, world, and rounded coordinates. Click an entry to run `/home <name>`.
 - `/listhomes <player>` — permission level 2 (ops) only. List another player's homes. Works for offline players if they have joined this server before (looked up from the user cache by name; homes are stored by UUID).
 - `/homesconfig reload` — permission level 2 (ops) only. Reload `config/sethome.json`.
+- `/homeversion` — show the installed Homes+ version. Any player can use this; no operator permission is required.
 
 Home names may only contain letters, digits, underscores and hyphens, and can be at most 32 characters. Names are case-insensitive.
 
@@ -60,4 +61,4 @@ Requires JDK 25.
 ./gradlew build
 ```
 
-The jar is written to `build/libs/sethome-1.1.2.jar`.
+The jar is written to `build/libs/sethome-1.1.3.jar`.
