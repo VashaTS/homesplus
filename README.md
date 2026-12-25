@@ -1,6 +1,6 @@
-# Homes+ (Fabric 26.2 and 26.3)
+# Homes+ (Fabric 26.4)
 
-Unofficial port of [**/sethome and /home Commands**](https://modrinth.com/mod/sethome-and-home-commands) to Minecraft **26.2** and **26.3** (Fabric), with multi-home features.
+Unofficial port of [**/sethome and /home Commands**](https://modrinth.com/mod/sethome-and-home-commands) to Minecraft **26.4** (Fabric), with multi-home features.
 
 Source and issues: https://github.com/VashaTS/homesplus  
 Modrinth: https://modrinth.com/mod/homesplus
@@ -26,6 +26,7 @@ The in-game and save-data mod id remains `sethome`, so existing homes and `confi
 - `/listhomes` — list your homes with name, world, and rounded coordinates. Click an entry to run `/home <name>`.
 - `/listhomes <player>` — permission level 2 (ops) only. List another player's homes. Works for offline players if they have joined this server before (looked up from the user cache by name; homes are stored by UUID).
 - `/homesconfig reload` — permission level 2 (ops) only. Reload `config/sethome.json`.
+- `/homeversion` — show the installed Homes+ version. Any player can use this; no operator permission is required.
 
 Home names may only contain letters, digits, underscores and hyphens, and can be at most 32 characters. Names are case-insensitive.
 
@@ -47,8 +48,8 @@ The config is loaded when the server starts. Use `/homesconfig reload` to apply 
 
 ## Requirements
 
-- Minecraft 26.2 or 26.3
-- Fabric Loader 0.19.5 or later
+- Minecraft 26.4
+- Fabric Loader 0.20.1 or later
 - Fabric API
 - Java 25
 
@@ -60,4 +61,4 @@ Requires JDK 25.
 ./gradlew build
 ```
 
-The jar is written to `build/libs/sethome-1.1.2.jar`.
+The jar is written to `build/libs/sethome-1.1.3+26.4.jar`.
