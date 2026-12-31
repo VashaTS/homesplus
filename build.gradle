@@ -82,17 +82,24 @@ jar {
 }
 
 tasks.register('checkLangKeys') {
-	def enFile = file('src/main/resources/assets/sethome/lang/en_us.json')
-	def zhFile = file('src/main/resources/assets/sethome/lang/zh_cn.json')
-	inputs.files(enFile, zhFile)
+	def langDir = file('src/main/resources/assets/sethome/lang')
+	def enFile = file("${langDir}/en_us.json")
+	def translatedFiles = [
+		zh_cn: file("${langDir}/zh_cn.json"),
+		de_de: file("${langDir}/de_de.json"),
+		fr_fr: file("${langDir}/fr_fr.json")
+	]
+	inputs.files(enFile, translatedFiles.values())
 	doLast {
 		def slurper = new groovy.json.JsonSlurper()
 		def enKeys = slurper.parse(enFile).keySet()
-		def zhKeys = slurper.parse(zhFile).keySet()
-		def missingInZh = enKeys - zhKeys
-		def extraInZh = zhKeys - enKeys
-		if (!missingInZh.isEmpty() || !extraInZh.isEmpty()) {
-			throw new GradleException("Language key mismatch. Missing in zh_cn: ${missingInZh}; extra in zh_cn: ${extraInZh}")
+		translatedFiles.each { language, langFile ->
+			def keys = slurper.parse(langFile).keySet()
+			def missing = enKeys - keys
+			def extra = keys - enKeys
+			if (!missing.isEmpty() || !extra.isEmpty()) {
+				throw new GradleException("Language key mismatch. Missing in ${language}: ${missing}; extra in ${language}: ${extra}")
+			}
 		}
 		logger.lifecycle("Language key sets match ({} keys)", enKeys.size())
 	}
