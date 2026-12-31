@@ -1,3 +1,7 @@
+# 1.1.4
+
+Added Simplified Chinese (`zh_cn`) translations for every player-facing Homes+ message. The dedicated server resolves text from the player's client locale and sends the result as a literal, so vanilla clients without the mod still see readable English (or Chinese when their locale is `zh_cn`).
+
 # 1.1.3
 
 Added `/homeversion`, which any player can use to see the installed Homes+ version. The command reads the version from Fabric Loader metadata so it always matches the running jar.
