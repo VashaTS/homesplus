@@ -1,3 +1,7 @@
+# 1.1.5
+
+Added German (`de_de`) and French (`fr_fr`) translations for every player-facing Homes+ message. Clients whose locale is German or French now see those languages; other locales still fall back to English, and Simplified Chinese (`zh_cn`) is unchanged.
+
 # 1.1.4
 
 Added Simplified Chinese (`zh_cn`) translations for every player-facing Homes+ message. The dedicated server resolves text from the player's client locale and sends the result as a literal, so vanilla clients without the mod still see readable English (or Chinese when their locale is `zh_cn`).
