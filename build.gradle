@@ -80,3 +80,28 @@ jar {
 		rename { "${it}_sethome" }
 	}
 }
+
+tasks.register('checkLangKeys') {
+	def enFile = file('src/main/resources/assets/sethome/lang/en_us.json')
+	def zhFile = file('src/main/resources/assets/sethome/lang/zh_cn.json')
+	inputs.files(enFile, zhFile)
+	doLast {
+		def slurper = new groovy.json.JsonSlurper()
+		def enKeys = slurper.parse(enFile).keySet()
+		def zhKeys = slurper.parse(zhFile).keySet()
+		def missingInZh = enKeys - zhKeys
+		def extraInZh = zhKeys - enKeys
+		if (!missingInZh.isEmpty() || !extraInZh.isEmpty()) {
+			throw new GradleException("Language key mismatch. Missing in zh_cn: ${missingInZh}; extra in zh_cn: ${extraInZh}")
+		}
+		logger.lifecycle("Language key sets match ({} keys)", enKeys.size())
+	}
+}
+
+tasks.named('check') {
+	dependsOn 'checkLangKeys'
+}
+
+tasks.named('build') {
+	dependsOn 'checkLangKeys'
+}
