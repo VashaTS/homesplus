@@ -51,6 +51,7 @@ public class SetHomeMod implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		HomesLang.load();
 		SethomeConfig.get().loadOrCreate();
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> SethomeConfig.get().loadOrCreate());
 		CommandRegistrationCallback.EVENT.register(this::registerCommands);
@@ -100,11 +101,11 @@ public class SetHomeMod implements ModInitializer {
 		CommandSourceStack source = ctx.getSource();
 		ServerPlayer player = source.getPlayer();
 		if (player == null) {
-			source.sendFailure(Component.literal("This command can only be used by a player."));
+			source.sendFailure(HomesLang.component(source, "sethome.command.player_only"));
 			return 0;
 		}
 		if (!HomeStorage.isValidName(rawName)) {
-			source.sendFailure(Component.literal("§cInvalid home name. Use 1-32 letters, digits, underscores or hyphens."));
+			source.sendFailure(HomesLang.component(source, "sethome.command.invalid_name"));
 			return 0;
 		}
 
@@ -115,9 +116,7 @@ public class SetHomeMod implements ModInitializer {
 			boolean isOp = source.getServer().getPlayerList().isOp(player.nameAndId());
 			if (!SethomeConfig.get().canCreateNewHome(storage.homeCount(player.getUUID()), isOp)) {
 				int max = SethomeConfig.get().maxHomes();
-				source.sendFailure(Component.literal(
-					"§cYou have reached the maximum of §f" + max + "§c homes. Delete one with §f/delhome <name>§c or overwrite an existing name."
-				));
+				source.sendFailure(HomesLang.component(source, "sethome.command.max_homes", max));
 				return 0;
 			}
 		}
@@ -125,11 +124,12 @@ public class SetHomeMod implements ModInitializer {
 		Vec3 pos = player.position();
 		HomeData data = new HomeData(pos.x, pos.y, pos.z, player.getYRot(), player.getXRot(), player.level().dimension().identifier().toString());
 		storage.setHome(player.getUUID(), name, data);
-		String dim = friendlyDimName(data.dimension());
+		String dim = HomesLang.dimensionName(source, data.dimension());
+		String coords = formatCoords(pos.x, pos.y, pos.z);
 		if (HomeStorage.DEFAULT_HOME.equals(name)) {
-			sendMessage(source, Component.literal(String.format("§aHome set at §f(%.1f, %.1f, %.1f)§a in §f%s§a.", pos.x, pos.y, pos.z, dim)));
+			sendMessage(source, HomesLang.component(source, "sethome.command.sethome.success", coords, dim));
 		} else {
-			sendMessage(source, Component.literal(String.format("§aHome §f%s§a set at §f(%.1f, %.1f, %.1f)§a in §f%s§a.", name, pos.x, pos.y, pos.z, dim)));
+			sendMessage(source, HomesLang.component(source, "sethome.command.sethome.success.named", name, coords, dim));
 		}
 		return 1;
 	}
@@ -138,11 +138,11 @@ public class SetHomeMod implements ModInitializer {
 		CommandSourceStack source = ctx.getSource();
 		ServerPlayer player = source.getPlayer();
 		if (player == null) {
-			source.sendFailure(Component.literal("This command can only be used by a player."));
+			source.sendFailure(HomesLang.component(source, "sethome.command.player_only"));
 			return 0;
 		}
 		if (!HomeStorage.isValidName(rawName)) {
-			source.sendFailure(Component.literal("§cInvalid home name. Use 1-32 letters, digits, underscores or hyphens."));
+			source.sendFailure(HomesLang.component(source, "sethome.command.invalid_name"));
 			return 0;
 		}
 
@@ -151,9 +151,9 @@ public class SetHomeMod implements ModInitializer {
 		HomeData home = HomeStorage.get(server).getHome(player.getUUID(), name);
 		if (home == null) {
 			if (HomeStorage.DEFAULT_HOME.equals(name)) {
-				source.sendFailure(Component.literal("§cYou haven't set a home yet! Use §f/sethome§c first."));
+				source.sendFailure(HomesLang.component(source, "sethome.command.home.missing"));
 			} else {
-				source.sendFailure(Component.literal("§cYou don't have a home named §f" + name + "§c."));
+				source.sendFailure(HomesLang.component(source, "sethome.command.home.missing.named", name));
 			}
 			return 0;
 		}
@@ -161,16 +161,17 @@ public class SetHomeMod implements ModInitializer {
 		ResourceKey<Level> targetDim = home.dimensionKey();
 		ServerLevel targetWorld = server.getLevel(targetDim);
 		if (targetWorld == null) {
-			source.sendFailure(Component.literal("§cCould not find your home dimension (§f" + home.dimension() + "§c)."));
+			source.sendFailure(HomesLang.component(source, "sethome.command.home.missing_dimension", home.dimension()));
 			return 0;
 		}
 
 		player.teleportTo(targetWorld, home.x(), home.y(), home.z(), Set.of(), home.yaw(), home.pitch(), true);
-		String dim = friendlyDimName(home.dimension());
+		String dim = HomesLang.dimensionName(source, home.dimension());
+		String coords = formatCoords(home.x(), home.y(), home.z());
 		if (HomeStorage.DEFAULT_HOME.equals(name)) {
-			sendMessage(source, Component.literal(String.format("§aTeleported to your home at §f(%.1f, %.1f, %.1f)§a in §f%s§a.", home.x(), home.y(), home.z(), dim)));
+			sendMessage(source, HomesLang.component(source, "sethome.command.home.success", coords, dim));
 		} else {
-			sendMessage(source, Component.literal(String.format("§aTeleported to home §f%s§a at §f(%.1f, %.1f, %.1f)§a in §f%s§a.", name, home.x(), home.y(), home.z(), dim)));
+			sendMessage(source, HomesLang.component(source, "sethome.command.home.success.named", name, coords, dim));
 		}
 		return 1;
 	}
@@ -179,11 +180,11 @@ public class SetHomeMod implements ModInitializer {
 		CommandSourceStack source = ctx.getSource();
 		ServerPlayer player = source.getPlayer();
 		if (player == null) {
-			source.sendFailure(Component.literal("This command can only be used by a player."));
+			source.sendFailure(HomesLang.component(source, "sethome.command.player_only"));
 			return 0;
 		}
 		if (!HomeStorage.isValidName(rawName)) {
-			source.sendFailure(Component.literal("§cInvalid home name. Use 1-32 letters, digits, underscores or hyphens."));
+			source.sendFailure(HomesLang.component(source, "sethome.command.invalid_name"));
 			return 0;
 		}
 
@@ -191,17 +192,17 @@ public class SetHomeMod implements ModInitializer {
 		boolean deleted = HomeStorage.get(source.getServer()).deleteHome(player.getUUID(), name);
 		if (!deleted) {
 			if (HomeStorage.DEFAULT_HOME.equals(name)) {
-				source.sendFailure(Component.literal("§cYou haven't set a home yet! Use §f/sethome§c first."));
+				source.sendFailure(HomesLang.component(source, "sethome.command.home.missing"));
 			} else {
-				source.sendFailure(Component.literal("§cYou don't have a home named §f" + name + "§c."));
+				source.sendFailure(HomesLang.component(source, "sethome.command.home.missing.named", name));
 			}
 			return 0;
 		}
 
 		if (HomeStorage.DEFAULT_HOME.equals(name)) {
-			sendMessage(source, Component.literal("§aDeleted your home."));
+			sendMessage(source, HomesLang.component(source, "sethome.command.delhome.success"));
 		} else {
-			sendMessage(source, Component.literal("§aDeleted home §f" + name + "§a."));
+			sendMessage(source, HomesLang.component(source, "sethome.command.delhome.success.named", name));
 		}
 		return 1;
 	}
@@ -210,10 +211,10 @@ public class SetHomeMod implements ModInitializer {
 		CommandSourceStack source = ctx.getSource();
 		ServerPlayer player = source.getPlayer();
 		if (player == null) {
-			source.sendFailure(Component.literal("This command can only be used by a player. Ops can use §f/listhomes <player>§c."));
+			source.sendFailure(HomesLang.component(source, "sethome.command.player_only.listhomes"));
 			return 0;
 		}
-		return sendHomeList(source, "Your homes", HomeStorage.get(source.getServer()).getHomes(player.getUUID()), true);
+		return sendHomeList(source, HomesLang.translate(source, "sethome.command.listhomes.own"), HomeStorage.get(source.getServer()).getHomes(player.getUUID()), true);
 	}
 
 	private int executeListOtherHomes(CommandContext<CommandSourceStack> ctx) {
@@ -221,25 +222,26 @@ public class SetHomeMod implements ModInitializer {
 		String query = StringArgument.getString(ctx, "player");
 		NameAndId profile = resolvePlayer(source.getServer(), query);
 		if (profile == null) {
-			source.sendFailure(Component.literal("§cNo player found with the name §f" + query + "§c. They must have joined this server before."));
+			source.sendFailure(HomesLang.component(source, "sethome.command.listhomes.unknown_player", query));
 			return 0;
 		}
-		return sendHomeList(source, "Homes for " + profile.name(), HomeStorage.get(source.getServer()).getHomes(profile.id()), false);
+		return sendHomeList(source, HomesLang.translate(source, "sethome.command.listhomes.other", profile.name()), HomeStorage.get(source.getServer()).getHomes(profile.id()), false);
 	}
 
 	private int executeReloadConfig(CommandContext<CommandSourceStack> ctx) {
 		SethomeConfig.get().loadOrCreate();
 		SethomeConfig config = SethomeConfig.get();
-		sendMessage(ctx.getSource(), Component.literal(String.format(
-			"§aReloaded sethome config (§fmaxHomes=%d§a, §fopsBypassLimit=%s§a).",
+		sendMessage(ctx.getSource(), HomesLang.component(
+			ctx.getSource(),
+			"sethome.command.homesconfig.reload",
 			config.maxHomes(),
 			config.opsBypassLimit()
-		)));
+		));
 		return 1;
 	}
 
 	private int executeHomeVersion(CommandContext<CommandSourceStack> ctx) {
-		sendMessage(ctx.getSource(), Component.literal("§aHomes+ version §f" + currentModVersion() + "§a."));
+		sendMessage(ctx.getSource(), HomesLang.component(ctx.getSource(), "sethome.command.homeversion", currentModVersion()));
 		return 1;
 	}
 
@@ -319,44 +321,51 @@ public class SetHomeMod implements ModInitializer {
 
 	static int sendHomeList(CommandSourceStack source, String title, Map<String, HomeData> homes, boolean clickable) {
 		if (homes.isEmpty()) {
-			source.sendFailure(Component.literal("§cNo homes to list."));
+			source.sendFailure(HomesLang.component(source, "sethome.command.listhomes.empty"));
 			return 0;
 		}
-		sendMessage(source, formatHomeList(title, homes, clickable));
+		sendMessage(source, formatHomeList(HomesLang.languageOf(source), title, homes, clickable));
 		return homes.size();
 	}
 
 	public static Component formatHomeList(String title, Map<String, HomeData> homes, boolean clickable) {
+		return formatHomeList(HomesLang.DEFAULT_LANGUAGE, title, homes, clickable);
+	}
+
+	public static Component formatHomeList(String language, String title, Map<String, HomeData> homes, boolean clickable) {
 		MutableComponent result = Component.literal(title + " ").withStyle(ChatFormatting.GREEN)
 			.append(Component.literal("(" + homes.size() + ")").withStyle(ChatFormatting.WHITE))
 			.append(Component.literal(":").withStyle(ChatFormatting.GREEN));
-		homes.forEach((name, home) -> result.append(Component.literal("\n")).append(formatHomeEntry(name, home, clickable)));
+		homes.forEach((name, home) -> result.append(Component.literal("\n")).append(formatHomeEntry(language, name, home, clickable)));
 		return result;
 	}
 
 	public static MutableComponent formatHomeEntry(String name, HomeData home, boolean clickable) {
+		return formatHomeEntry(HomesLang.DEFAULT_LANGUAGE, name, home, clickable);
+	}
+
+	public static MutableComponent formatHomeEntry(String language, String name, HomeData home, boolean clickable) {
 		long x = Math.round(home.x());
 		long y = Math.round(home.y());
 		long z = Math.round(home.z());
 		MutableComponent line = Component.literal("• ").withStyle(ChatFormatting.GRAY)
 			.append(Component.literal(name).withStyle(ChatFormatting.AQUA))
 			.append(Component.literal(" — ").withStyle(ChatFormatting.GRAY))
-			.append(Component.literal(friendlyDimName(home.dimension())).withStyle(ChatFormatting.WHITE))
+			.append(Component.literal(HomesLang.dimensionName(language, home.dimension())).withStyle(ChatFormatting.WHITE))
 			.append(Component.literal(" (" + x + ", " + y + ", " + z + ")").withStyle(ChatFormatting.GRAY));
 		if (clickable) {
 			line = line.withStyle(style -> style
 				.withClickEvent(new ClickEvent.RunCommand("/home " + name))
-				.withHoverEvent(new HoverEvent.ShowText(Component.literal("Click to teleport"))));
+				.withHoverEvent(new HoverEvent.ShowText(HomesLang.component(language, "sethome.command.listhomes.click"))));
 		}
 		return line;
 	}
 
 	static String friendlyDimName(String dimId) {
-		return switch (dimId) {
-			case "minecraft:overworld" -> "Overworld";
-			case "minecraft:the_nether" -> "Nether";
-			case "minecraft:the_end" -> "The End";
-			default -> dimId;
-		};
+		return HomesLang.dimensionName(HomesLang.DEFAULT_LANGUAGE, dimId);
+	}
+
+	private static String formatCoords(double x, double y, double z) {
+		return String.format(Locale.ROOT, "(%.1f, %.1f, %.1f)", x, y, z);
 	}
 }
