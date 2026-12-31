@@ -25,17 +25,22 @@ import net.minecraft.server.level.ServerPlayer;
  * <p>Dedicated servers cannot rely on vanilla clients having this mod, so
  * {@link Component#translatable(String)} would show a raw key. Fabric already
  * loads {@code assets/sethome/lang/en_us.json} into the server language map.
- * This loader also reads every bundled language (including {@code zh_cn}) and
- * resolves messages with the player's client locale from
+ * This loader also reads every bundled language ({@code zh_cn}, {@code de_de},
+ * {@code fr_fr}) and resolves messages with the player's client locale from
  * {@link ServerPlayer#clientInformation()}. The resolved text is sent as a
- * literal component, so a vanilla client still sees readable chat: Chinese
- * when the client locale is {@code zh_cn}, otherwise English.
+ * literal component, so a vanilla client still sees readable chat: Chinese,
+ * German, or French when the client locale matches those languages, otherwise
+ * English.
  */
 public final class HomesLang {
 	public static final String DEFAULT_LANGUAGE = "en_us";
 	public static final String CHINESE_LANGUAGE = "zh_cn";
+	public static final String GERMAN_LANGUAGE = "de_de";
+	public static final String FRENCH_LANGUAGE = "fr_fr";
 
-	private static final String[] BUNDLED_LANGUAGES = { DEFAULT_LANGUAGE, CHINESE_LANGUAGE };
+	private static final String[] BUNDLED_LANGUAGES = {
+		DEFAULT_LANGUAGE, CHINESE_LANGUAGE, GERMAN_LANGUAGE, FRENCH_LANGUAGE
+	};
 	private static final Map<String, Map<String, String>> LANGUAGES = new ConcurrentHashMap<>();
 	private static volatile boolean loaded;
 
@@ -129,6 +134,12 @@ public final class HomesLang {
 		}
 		if ("zh".equals(normalized) || "zh_hans".equals(normalized) || "zh_sg".equals(normalized)) {
 			return CHINESE_LANGUAGE;
+		}
+		if ("de".equals(normalized) || normalized.startsWith("de_")) {
+			return GERMAN_LANGUAGE;
+		}
+		if ("fr".equals(normalized) || normalized.startsWith("fr_")) {
+			return FRENCH_LANGUAGE;
 		}
 		return DEFAULT_LANGUAGE;
 	}
