@@ -61,4 +61,8 @@ Requires JDK 25.
 ./gradlew build
 ```
 
-The jar is written to `build/libs/sethome-1.1.3.jar`.
+The jar is written to `build/libs/sethome-1.1.4.jar`.
+
+## Language
+
+Homes+ ships `en_us` and `zh_cn` language files. Command feedback is resolved on the server from each player's client locale, then sent as plain text. Vanilla clients that do not have the mod still see readable English; clients whose locale is Simplified Chinese see Chinese.
